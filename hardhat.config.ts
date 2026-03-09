@@ -124,6 +124,18 @@ const config: HardhatUserConfig = {
         },
       },
       {
+        version: "0.8.4",
+        settings: {
+          metadata: {
+            bytecodeHash: "none",
+          },
+          optimizer: {
+            enabled: true,
+            runs: 999999,
+          },
+        },
+      },
+      {
         version: "0.4.23",
         settings: {
           metadata: {

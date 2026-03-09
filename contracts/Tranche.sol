@@ -74,9 +74,18 @@ contract Tranche is ITranche, ERC20, Initializable {
         address to,
         uint256 amount
     ) external override onlyBond {
+        // A zero-amount redeem can be triggered by BondController.mature() for
+        // valid-but-zero-ratio tranches; returning early avoids div-by-zero.
+        if (amount == 0) {
+            return;
+        }
+
+        uint256 supply = totalSupply();
+        require(supply > 0, "Tranche: zero supply");
+
         // calculate collateral return value as the proportion of total supply redeemed
         // NOTE: solidity 0.8 has built-in overflow checking so SafeMath is not necessary
-        uint256 collateralAmount = (IERC20(collateralToken).balanceOf(address(this)) * amount) / totalSupply();
+        uint256 collateralAmount = (IERC20(collateralToken).balanceOf(address(this)) * amount) / supply;
 
         _burn(from, amount);
         TransferHelper.safeTransfer(collateralToken, to, collateralAmount);
